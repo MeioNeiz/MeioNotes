@@ -5,6 +5,8 @@
 ## Author: MeioNeiz
 ## X-Website: https://github.com/MeioNeiz/MeioNotes
 ## X-License: MIT
+## X-Curse-Project-ID: 1841213
+## X-Wago-ID: BKpE5OGE
 ## Category: Meio
 ## IconTexture: Interface\Icons\INV_Misc_Note_01
 ## AddonCompartmentFunc: MeioNotes_OnAddonCompartmentClick
