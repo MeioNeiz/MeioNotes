@@ -2,7 +2,7 @@
 
 Kicked right after you summoned the group? Lost a drop to someone who needs on everything? Meio Notes remembers them for you, and tells you when they invite you or join your group again.
 
-For WoW Forever.
+For WoW Forever. Does one job: remembers the players you group with.
 
 ![Before: a group invite from Tankguy, nothing more. With Meio Notes: under the invite, a
 box saying Tankguy needed 5 of 5 rolls with you and removed you 1 min after your
@@ -26,7 +26,7 @@ after your summon](docs/tooltip.png)
   Recent, Noted and In group lists
 
 Settings: Esc > Options > AddOns > MeioNotes, or `/notes settings`. Each part turns off on
-its own.
+its own. New extras start off.
 
 - `/notes`: players you met and your notes (also `/meionotes`)
 - `/notes add <name>`: write a note (no name: your target)
