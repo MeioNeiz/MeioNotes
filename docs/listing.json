@@ -1,0 +1,29 @@
+{
+  "title": "Meio Notes",
+  "summary": "Remembers who kicked you after a summon or needed on everything, and warns when they invite you.",
+  "cfCategory": "Chat & Communication",
+  "cfExtra": [
+    "Tooltip"
+  ],
+  "wagoCategories": [
+    "Chat & Communication",
+    "Tooltip"
+  ],
+  "gallery": [
+    {
+      "file": "before-after.png",
+      "title": "Before and after",
+      "description": "A group invite alone, then with Meio Notes: he needed on all 5 rolls with you and removed you right after your summon"
+    },
+    {
+      "file": "tooltip.png",
+      "title": "On the tooltip",
+      "description": "A player's tooltip with your note, how often he needed with you and when he removed you"
+    },
+    {
+      "file": "window.png",
+      "title": "Players you met",
+      "description": "The /notes window: players you noted, thumbs up or down, need rate and when you last grouped"
+    }
+  ]
+}
