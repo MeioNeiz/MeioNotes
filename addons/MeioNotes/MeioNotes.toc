@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: MeioNotes
 ## Notes: Private notes on players: thumbs up or down, how often they need on rolls, who kicked you after a summon. On tooltips, joins and invites. /notes
-## Version: 1.0.0
+## Version: 1.0.1
 ## Author: MeioNeiz
 ## X-Website: https://github.com/MeioNeiz/MeioNotes
 ## X-License: MIT

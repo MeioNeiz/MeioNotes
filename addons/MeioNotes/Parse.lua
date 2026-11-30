@@ -1,6 +1,7 @@
 -- Copy of MeioRolls/Parse.lua (keep in step): each addon works without the other.
 -- Loot roll chat lines -> { kind, id, name, item, roll, choice }. Patterns come from the
--- client's own GlobalStrings, so other locales parse too (positional %1$s ones excepted).
+-- client's own GlobalStrings, so other locales parse too (reordered %2$s arguments and
+-- koKR's |1x;y; grammar codes included).
 -- id is the |HlootHistory:N| number, the same for every line about one drop.
 local _, ns = ...
 
@@ -41,10 +42,50 @@ local LINES = {
     { "LOOT_ROLL_STARTED", "started", nil, "id item" },
 }
 
+-- the format's literal text as a pattern; "%%" in a format prints one "%"
+local function Escape(s)
+    return (s:gsub("%%%%", "%%"):gsub("[%(%)%.%+%-%*%?%[%]%^%$%%]", "%%%0"))
+end
+
+-- koKR's "|1이;가;" (after a consonant or a vowel) and "|4form:form;" (plurals): the client
+-- prints one form, so one format per form
+local function Variants(fmt, out)
+    out = out or {}
+    if #out >= 16 then return out end
+    local a, b, x, y = fmt:find("|1([^;]*);([^;]*);")
+    if a then
+        Variants(fmt:sub(1, a - 1) .. x .. fmt:sub(b + 1), out)
+        Variants(fmt:sub(1, a - 1) .. y .. fmt:sub(b + 1), out)
+        return out
+    end
+    local c, d, forms = fmt:find("|4([^;]*);")
+    if c then
+        for form in (forms .. ":"):gmatch("([^:]*):") do
+            Variants(fmt:sub(1, c - 1) .. form .. fmt:sub(d + 1), out)
+        end
+        return out
+    end
+    out[#out + 1] = fmt
+    return out
+end
+
+-- "%s won %d" -> pattern, and the argument number each capture holds: positional "%2$s"
+-- (locales that reorder the words) keeps its number
 local function ToPattern(fmt)
-    local p = fmt:gsub("[%(%)%.%+%-%*%?%[%]%^%$%%]", "%%%0")
-    p = p:gsub("%%%%s", "(.-)"):gsub("%%%%d", "(%%d+)")
-    return "^" .. p .. "$"
+    local parts, order, n, i = { "^" }, {}, 0, 1
+    while true do
+        local a, b, pos, conv = fmt:find("%%(%d+)%$([sd])", i)
+        local a2, b2, conv2 = fmt:find("%%([sd])", i)
+        if a2 and (not a or a2 < a) then a, b, pos, conv = a2, b2, nil, conv2 end
+        if not a then break end
+        parts[#parts + 1] = Escape(fmt:sub(i, a - 1))
+        n = n + 1
+        order[#order + 1] = tonumber(pos) or n
+        parts[#parts + 1] = conv == "d" and "(%d+)" or "(.-)"
+        i = b + 1
+    end
+    parts[#parts + 1] = Escape(fmt:sub(i)) .. "$"
+    return table.concat(parts), order
 end
 
 local compiled
@@ -52,11 +93,14 @@ local function Compile()
     compiled = {}
     for _, l in ipairs(LINES) do
         local fmt = _G[l[1]]
-        if type(fmt) == "string" and not fmt:find("%$") then
+        if type(fmt) == "string" then
             local fields = {}
             for f in l[4]:gmatch("%S+") do fields[#fields + 1] = f end
-            compiled[#compiled + 1] = { pattern = ToPattern(fmt), kind = l[2], choice = l[3],
-                fields = fields, self = l[5] }
+            for _, v in ipairs(Variants(fmt)) do
+                local pattern, order = ToPattern(v)
+                compiled[#compiled + 1] = { pattern = pattern, order = order, kind = l[2],
+                    choice = l[3], fields = fields, self = l[5] }
+            end
         end
     end
 end
@@ -75,7 +119,10 @@ function ns.ParseLoot(msg)
         local caps = { msg:match(c.pattern) }
         if caps[1] then
             local out = { kind = c.kind, choice = c.choice }
-            for i, f in ipairs(c.fields) do out[f] = caps[i] end
+            for i, arg in ipairs(c.order) do
+                local f = c.fields[arg]
+                if f then out[f] = caps[i] end
+            end
             out.id = tonumber(out.id)
             out.roll = tonumber(out.roll)
             if out.word then out.choice = ChoiceFromWord(out.word) out.word = nil end

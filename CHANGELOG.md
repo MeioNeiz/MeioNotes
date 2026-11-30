@@ -1,5 +1,10 @@
 # Meio Notes
 
+## 1.0.1
+
+- Clients whose loot lines put the words in another order (and Korean): need counts and
+  wins are counted again
+
 ## 1.0.0
 
 - First release: private notes and thumbs up or down on players, from their right-click menu
